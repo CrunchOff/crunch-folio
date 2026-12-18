@@ -1,0 +1,16 @@
+# Fichiers de travail lourds (Blender, Photoshop, sources HD) : jamais versionnés
+sources/
+à trier/
+
+# Python
+__pycache__/
+*.pyc
+
+# Réglages locaux de Claude Code
+.claude/settings.local.json
+site/.claude/
+site-test/.claude/
+
+# ECC installé localement (régénérable via install-apply.js --target claude-project)
+.claude/*
+!.claude/settings.json

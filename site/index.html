@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<!-- Sécurité : GitHub Pages ne permet pas d'en-têtes HTTP, d'où ces balises meta.
+     CSP : seules les sources réellement utilisées (CDN jsDelivr, vidéos/images Dropbox,
+     YouTube). Le hash 'sha256-…' autorise l'importmap ci-dessous : à recalculer si on la
+     modifie (le navigateur l'indique dans la console). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-XZwymnEouxckPahpy950AsIxEuaADwOvdAuizMioiE8=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://www.dropbox.com https://*.dropboxusercontent.com https://img.youtube.com https://i.ytimg.com; media-src 'self' blob: https://www.dropbox.com https://*.dropboxusercontent.com; font-src 'self' data:; connect-src 'self' blob: data: https://cdn.jsdelivr.net; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRUNCH FOLIO — Rack ur spray</title>
+<meta name="description" content="CRUNCH FOLIO — portfolio en 3D : chaque bombe de peinture du rayon ouvre un projet de design numérique, motion et creative coding.">
+<meta name="theme-color" content="#05070a">
+<meta property="og:title" content="CRUNCH FOLIO — Rack ur spray">
+<meta property="og:description" content="Portfolio 3D : chaque bombe de peinture ouvre un projet.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='9' y='9' width='14' height='21' rx='3' fill='%23060a0d'/%3E%3Crect x='12' y='3' width='8' height='6' rx='1.5' fill='%23e95ef3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preload" href="fonts/DINdong.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<!-- three.js depuis le CDN (build minifié) : "three" et "three/addons/…" résolus ici.
+     "integrity" : empreinte SHA-384 de chaque fichier CDN utilisé (à mettre à jour si on
+     change de version de three.js ou si on importe un nouvel addon). -->
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.min.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/",
+    "lil-gui": "https://cdn.jsdelivr.net/npm/lil-gui@0.19.2/dist/lil-gui.esm.min.js"
+  },
+  "integrity": {
+    "https://cdn.jsdelivr.net/npm/lil-gui@0.19.2/dist/lil-gui.esm.min.js": "sha384-K7/7kGQMpugu04vRx4/xCjBbF5R5v7XDX5V8NUOBluvhOnpbvWDy8Y69+Bn/ZMUG",
+    "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.min.js": "sha384-SqXHhkOkYJbMKqwAmHBEaaYE6j9XjYb/daHBmYFbuiTHoKmu8GAuDlBNp6Oimgsw",
+    "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/controls/OrbitControls.js": "sha384-BZPDnhvqQ9HQ5XsmqEusjwpN9TIaiGbsJ5XWilDEuRu9Psbw4ZyYk67DUO0nbP3z",
+    "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/loaders/GLTFLoader.js": "sha384-pruSYK4z+QWVljsaokHLetUVwnCWtJ5BeY6FhdR123KIJHhgWaQbhKKhpNFXfe8R",
+    "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/postprocessing/EffectComposer.js": "sha384-L+Ns9skCAqjab7aG8LH5VLknBCoENW7p37sOj39jnITwlWZFabWc29JwzgYf6ygy",
+    "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/postprocessing/MaskPass.js": "sha384-SDM80tiGflO8UDV/QzR/mASjcc/+wF7KfRVFNHJUIPcTctwoPI8GoWVTlccZw7V4",
+    "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/postprocessing/OutputPass.js": "sha384-pAQ55aG4oXjA92n2goVLMWU14Ik/bNUs29MfxOM6meGyGzTJoFm7WxEU0D0SqsNI",
+    "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/postprocessing/Pass.js": "sha384-gSqIFh8vMmp1veyOysIS3KPVUl/A5JPefYvW4b89OeYeW0bwkrjN7qcC1h0XJK/K",
+    "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/postprocessing/RenderPass.js": "sha384-LwKrkOBAkmQ2KT4cv6P6q9Rb9L01GIFU34Zp16tGWZoBnrVuujfjpYZb7OxEMb0J",
+    "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/postprocessing/ShaderPass.js": "sha384-zetU6HhR/vTtgSvnS9DE+GQPZhVT/ZOSLa/1+DSM6rkM9hvBgQWr9bCEosZt93ch",
+    "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/shaders/CopyShader.js": "sha384-kzVlcj2amFaRNIWZ5zE0PmIN+QTNWWvrgKk31S8N/7w0nf7Qq3xqxHRLbD2UPPSl",
+    "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/shaders/HorizontalBlurShader.js": "sha384-SjdAlBYq/YwIa7R0o9qEVI71GzGoMrthNEkY/LCsiJtflhtpZdYq3kKgLS2rJU/u",
+    "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/shaders/OutputShader.js": "sha384-W07AWEk53r7c1VsKfhTI129UIXOWKVKdweRZpwxHrq7aD7t+bx9lMGwqb0/ponb8",
+    "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/shaders/VerticalBlurShader.js": "sha384-Nzpic2xkbm5yefCUOLat1PZ49/hHeUUuFkgPfrMPqpGSmWaycgv+FJuxThyVovSg",
+    "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/utils/BufferGeometryUtils.js": "sha384-F4W7vJ1WeMFbcgNozVboh32fuOagiOCde1ZToQKmei18yMnZ42+Zzi1MbDf0oFct"
+  }
+}
+</script>
+<!-- modules préchargés en parallèle (sinon ils sont découverts en cascade, import après
+     import) ; integrity = empreinte du fichier exact : un CDN compromis ne peut rien injecter -->
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.min.js" integrity="sha384-SqXHhkOkYJbMKqwAmHBEaaYE6j9XjYb/daHBmYFbuiTHoKmu8GAuDlBNp6Oimgsw" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/controls/OrbitControls.js" integrity="sha384-BZPDnhvqQ9HQ5XsmqEusjwpN9TIaiGbsJ5XWilDEuRu9Psbw4ZyYk67DUO0nbP3z" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/loaders/GLTFLoader.js" integrity="sha384-pruSYK4z+QWVljsaokHLetUVwnCWtJ5BeY6FhdR123KIJHhgWaQbhKKhpNFXfe8R" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/postprocessing/EffectComposer.js" integrity="sha384-L+Ns9skCAqjab7aG8LH5VLknBCoENW7p37sOj39jnITwlWZFabWc29JwzgYf6ygy" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/postprocessing/MaskPass.js" integrity="sha384-SDM80tiGflO8UDV/QzR/mASjcc/+wF7KfRVFNHJUIPcTctwoPI8GoWVTlccZw7V4" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/postprocessing/OutputPass.js" integrity="sha384-pAQ55aG4oXjA92n2goVLMWU14Ik/bNUs29MfxOM6meGyGzTJoFm7WxEU0D0SqsNI" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/postprocessing/Pass.js" integrity="sha384-gSqIFh8vMmp1veyOysIS3KPVUl/A5JPefYvW4b89OeYeW0bwkrjN7qcC1h0XJK/K" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/postprocessing/RenderPass.js" integrity="sha384-LwKrkOBAkmQ2KT4cv6P6q9Rb9L01GIFU34Zp16tGWZoBnrVuujfjpYZb7OxEMb0J" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/postprocessing/ShaderPass.js" integrity="sha384-zetU6HhR/vTtgSvnS9DE+GQPZhVT/ZOSLa/1+DSM6rkM9hvBgQWr9bCEosZt93ch" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/shaders/CopyShader.js" integrity="sha384-kzVlcj2amFaRNIWZ5zE0PmIN+QTNWWvrgKk31S8N/7w0nf7Qq3xqxHRLbD2UPPSl" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/shaders/HorizontalBlurShader.js" integrity="sha384-SjdAlBYq/YwIa7R0o9qEVI71GzGoMrthNEkY/LCsiJtflhtpZdYq3kKgLS2rJU/u" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/shaders/OutputShader.js" integrity="sha384-W07AWEk53r7c1VsKfhTI129UIXOWKVKdweRZpwxHrq7aD7t+bx9lMGwqb0/ponb8" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/shaders/VerticalBlurShader.js" integrity="sha384-Nzpic2xkbm5yefCUOLat1PZ49/hHeUUuFkgPfrMPqpGSmWaycgv+FJuxThyVovSg" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/utils/BufferGeometryUtils.js" integrity="sha384-F4W7vJ1WeMFbcgNozVboh32fuOagiOCde1ZToQKmei18yMnZ42+Zzi1MbDf0oFct" crossorigin>
+<link rel="modulepreload" href="src/ui.js">
+<link rel="modulepreload" href="src/config.js">
+<link rel="modulepreload" href="src/projects.js">
+<link rel="modulepreload" href="src/catalog.js">
+<link rel="modulepreload" href="src/scene/SprayShelfScene.js">
+<link rel="modulepreload" href="src/scene/postfx.js">
+<link rel="modulepreload" href="src/scene/shaders.js">
+<link rel="modulepreload" href="src/scene/shelf.js">
+<link rel="modulepreload" href="src/scene/materials.js">
+<link rel="modulepreload" href="src/scene/decor.js">
+<link rel="modulepreload" href="src/scene/screen.js">
+<link rel="modulepreload" href="src/scene/environment.js">
+<!-- modèles 3D téléchargés dès l'ouverture de la page, en parallèle du code
+     (sinon ils n'attendent que three.js soit chargé pour commencer) -->
+<link rel="preload" href="assets/models/decor.glb" as="fetch" type="model/gltf-binary" crossorigin>
+<link rel="preload" href="assets/models/armoire.glb" as="fetch" type="model/gltf-binary" crossorigin>
+<link rel="preload" href="assets/models/spray.glb" as="fetch" type="model/gltf-binary" crossorigin>
+</head>
+<body>
+
+<div id="scene-root">
+
+  <div id="mount" class="mount"></div>
+
+  <div id="loading" class="loading" role="status" aria-live="polite">
+    <div class="loading-term">
+      <div class="loading-line l1">RECHERCHE DU SIGNAL<span class="dots"></span></div>
+      <div class="loading-line l2">CONNEXION CAM 04 — VERROUILLÉE</div>
+      <div class="loading-line l3">CHARGEMENT DU FLUX VIDÉO<span class="cursor">_</span></div>
+    </div>
+  </div>
+
+  <div id="error-banner" class="error-banner" role="alert" hidden></div>
+
+  <div class="title-block">
+    <h1 class="title">CRUNCH FOLIO</h1>
+    <div class="subtitle">RACK UR SPRAY</div>
+  </div>
+
+  <div class="footer-links">
+    <a href="https://instagram.com/victorliger.design" target="_blank" rel="noopener noreferrer">Instagram</a>
+    <a href="mailto:victor.liger28@gmail.com">Email</a>
+  </div>
+
+  <div id="drag-hint" class="drag-hint">Glisser pour pivoter · Molette pour zoomer</div>
+
+  <div id="hover-tag" class="hover-tag" aria-live="polite" hidden>
+    <span id="hover-dot" class="hover-dot"></span>
+    <span id="hover-label"></span>
+  </div>
+
+  <div id="rotate-hint" class="rotate-hint" hidden>Glisser pour faire tourner la bombe</div>
+
+  <div id="spray-stamp" class="spray-stamp" aria-hidden="true">
+    <div id="spray-stamp-shape" class="spray-stamp__shape"></div>
+  </div>
+
+  <!-- conteneur transparent aux clics : cliquer à côté du panneau ferme le projet -->
+  <div id="info-modal" class="info-modal" hidden>
+  <button id="info-prev" class="info-nav info-nav--prev" type="button" aria-label="Projet précédent"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <section id="info-panel" class="info-panel" role="dialog" aria-labelledby="info-proj-title">
+    <div id="info-label" class="info-label" role="img" aria-label="Étiquette"></div>
+    <div id="info-body" class="info-body">
+      <button id="info-close" class="info-close" type="button" aria-label="Fermer (Échap)">✕</button>
+      <div class="info-head">
+        <span id="info-dot" class="info-dot"></span>
+        <div class="info-head-internal">
+          <div id="info-brand" class="info-brand"></div>
+          <div id="info-color" class="info-color"></div>
+        </div>
+      </div>
+      <div class="info-sep"></div>
+      <div>
+        <div class="info-kicker">Projet associé</div>
+        <div id="info-proj-title" class="info-proj-title"></div>
+        <p id="info-proj-desc" class="info-proj-desc"></p>
+      </div>
+      <div class="info-actions">
+        <span id="info-tag" class="info-tag"></span>
+        <span class="info-volume">400 ml</span>
+      </div>
+      <div id="info-hero" class="info-hero"></div>
+      <div id="info-text" class="info-text"></div>
+      <div id="info-gallery" class="info-gallery"></div>
+      <div id="info-links" class="info-links"></div>
+    </div>
+  </section>
+  <button id="info-next" class="info-nav info-nav--next" type="button" aria-label="Projet suivant"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+
+  <!-- visionneuse plein écran des images d'un projet (clic sur une image du panneau) -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-label="Image agrandie" hidden>
+    <img id="lightbox-img" class="lightbox__img" alt="">
+    <button id="lightbox-close" class="lightbox__btn lightbox__close" type="button" aria-label="Fermer l'image (Échap)">✕</button>
+    <button id="lightbox-prev" class="lightbox__btn lightbox__nav lightbox__nav--prev" type="button" aria-label="Image précédente"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button id="lightbox-next" class="lightbox__btn lightbox__nav lightbox__nav--next" type="button" aria-label="Image suivante"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div id="lightbox-count" class="lightbox__count"></div>
+  </div>
+
+</div>
+
+<noscript><p class="noscript">Ce portfolio 3D nécessite JavaScript.</p></noscript>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
