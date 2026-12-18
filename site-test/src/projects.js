@@ -18,6 +18,8 @@ export const PROJECT_DESC =
 //   links             → liens externes annexes (ex: Instagram, site web, Github) : { label, href }
 //   comingSoon        → projet réservé mais pas encore documenté (pas de hero/body)
 //   year, tags        → (optionnel) année et mots-clés affichés sous le titre de la page projet
+//   music             → (optionnel) crédits des musiques utilisées dans les vidéos :
+//                       [{ title, artist, href? }] (href = lien vers le morceau, facultatif)
 export const PROJECTS = {
   empreintes: {
     title: "Empreintes — Expérimentations Plastiques et Numériques",
@@ -78,6 +80,7 @@ export const PROJECTS = {
       "En accentuant l'aspect étrange et automatisé de ce distributeur autonome, j'ai choisi de révéler son fonctionnement interne. Celui-ci évoque davantage un serveur informatique qu'une cuisine de rue traditionnelle, renforçant l'idée d'un futur hybride et intrigant.",
     ],
     gallery: [],
+    music: [{ title: "Videogame", artist: "Ikaz Boi" }],
   },
   horsfer: {
     title: "Horsfer Media — Musique & Culture",

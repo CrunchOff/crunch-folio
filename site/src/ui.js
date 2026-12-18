@@ -3,7 +3,7 @@
 // effet tampon spray). La scène 3D n'utilise que ces fonctions, jamais les
 // éléments DOM bruts, pour garder l'état du HUD centralisé ici.
 
-import { SHOW_HINT, CONTACT_EMAIL } from "./config.js";
+import { SHOW_HINT, CONTACT_EMAIL, PROJECT_VIEW } from "./config.js";
 import { PROJECTS, PROJECT_DESC } from "./projects.js";
 
 const $ = (id) => document.getElementById(id);
@@ -42,6 +42,12 @@ export const els = {
   lightboxPrev: $("lightbox-prev"),
   lightboxNext: $("lightbox-next"),
   lightboxCount: $("lightbox-count"),
+  caption: $("focus-caption"),
+  captionDot: $("caption-dot"),
+  captionTitle: $("caption-title"),
+  captionOpen: $("caption-open"),
+  captionPrev: $("caption-prev"),
+  captionNext: $("caption-next"),
 };
 
 // Le lien EMAIL est reconstitué ici plutôt qu'écrit dans index.html (anti-spam).
@@ -165,6 +171,11 @@ let lightboxIndex = 0;
 
 export const isLightboxOpen = () => !els.lightbox.hidden;
 
+/** Images que la visionneuse fait défiler ({ src, alt }), dans l'ordre de lecture. */
+export function setLightboxImages(images) {
+  lightboxImages = images;
+}
+
 export function openLightbox(src) {
   const i = lightboxImages.findIndex((im) => im.src === src);
   if (i < 0) return;
@@ -197,7 +208,7 @@ function showLightboxImage() {
 }
 
 /** Rend une image cliquable (souris + clavier) pour l'ouvrir dans la visionneuse. */
-function makeZoomable(el, src) {
+export function makeZoomable(el, src) {
   el.classList.add("is-zoomable");
   el.tabIndex = 0;
   el.setAttribute("role", "button");
@@ -238,9 +249,11 @@ export function setProjectNav({ prev, next }) {
   };
   apply(els.infoPrev, prev, "précédent");
   apply(els.infoNext, next, "suivant");
+  apply(els.captionPrev, prev, "précédent");
+  apply(els.captionNext, next, "suivant");
 }
 
-function createMediaEl(item, { autoplay = false, title = "" } = {}) {
+export function createMediaEl(item, { autoplay = false, title = "" } = {}) {
   if (item.type === "youtube") {
     const iframe = document.createElement("iframe");
     iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(item.id)}`;
@@ -288,9 +301,35 @@ function clearMedia() {
 
 export function setSelected(userData) {
   const has = !!userData;
-  els.infoModal.hidden = !has;
   els.rotateHint.hidden = !has;
   els.dragHint.hidden = has || !SHOW_HINT;
+  if (PROJECT_VIEW === "page") setCaption(userData);
+  else setPanel(userData);
+}
+
+// ------------------------------------------------------------------ légende (mode "page")
+
+/** Légende sous la bombe sortie : nom du projet + lien vers sa page (pas le nom de la bombe). */
+function setCaption(userData) {
+  els.caption.hidden = !userData;
+  if (!userData) return;
+  const s = userData.spec;
+  const proj = PROJECTS[s.project];
+  playSprayStamp(s.cap);
+  els.captionDot.style.background = s.cap;
+  els.captionTitle.textContent = proj ? proj.title : "Projet à venir";
+  els.captionOpen.hidden = !proj;
+  els.captionOpen.href = proj ? `#/projet/${encodeURIComponent(s.project)}` : "#";
+  els.caption.classList.remove("is-entering");
+  void els.caption.offsetWidth; // rejoue le fondu à chaque projet
+  els.caption.classList.add("is-entering");
+}
+
+// ------------------------------------------------------------------ ancien panneau (mode "panel")
+
+function setPanel(userData) {
+  const has = !!userData;
+  els.infoModal.hidden = !has;
   clearMedia();
   closeLightbox();
   lightboxImages = [];
@@ -309,7 +348,7 @@ export function setSelected(userData) {
   const proj = PROJECTS[s.project];
   // visuel du projet s'il en a un, sinon l'étiquette de la bombe elle-même
   els.infoLabel.style.backgroundImage = `url(${JSON.stringify((proj && proj.label) || userData.label)})`;
-  els.infoProjTitle.textContent = proj ? proj.title : `Projet à associer — ${s.color}`;
+  els.infoProjTitle.textContent = proj ? proj.title : "Projet à venir";
   els.infoProjDesc.textContent = proj ? proj.desc : PROJECT_DESC;
   els.infoBody.scrollTop = 0;
   // petit fondu du contenu à chaque changement de projet (flèches)

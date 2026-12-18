@@ -150,11 +150,19 @@ export const FX_DEFAULTS = {
 // Cadrage du gros plan produit (clic sur une bombe) + vitesses d'animation +
 // flou de transition.
 export const FOCUS_DEFAULTS = {
-  focusY: 0.04, // hauteur de la bombe sortie de l'armoire
-  focusZOffset: 1, // distance de sortie devant l'armoire
-  lookY: 0, // hauteur visée par les contrôles orbit
-  camY: 0, // hauteur caméra en gros plan
-  camZOffset: 0.5, // recul caméra par rapport à la bombe sortie
+  focusY: -0.81, // hauteur de la bombe sortie de l'armoire
+  focusZOffset: 1.06, // distance de sortie devant l'armoire
+  lookY: -0.29, // hauteur visée par les contrôles orbit
+  camY: -0.75, // hauteur caméra en gros plan
+  camZOffset: 1.67, // recul caméra par rapport à la bombe sortie
+  // Cadrage décalé vers la droite pour garder la télé dans le champ (réglé au panneau
+  // index.html?debug=cadrage). X en fraction de la largeur de l'armoire.
+  focusXFrac: 0.67, // décalage latéral de la bombe sortie
+  camXFrac: 1.34, // décalage latéral de la caméra
+  lookXFrac: 0.62, // décalage latéral du point visé
+  fov: 47.27, // champ de vision (degrés) pendant le gros plan ; plus petit = effet téléobjectif
+  fisheye: 0.06, // déformation en barillet pendant le gros plan (0 = aucune, ~1 = fisheye marqué)
+  lookZOffset: -1.85, // profondeur du point visé par rapport à la bombe (négatif = plus loin derrière)
   spinSpeed: 0.7, // rad/s, rotation d'exposition une fois sortie
   posLambda: 3.4, // vitesse d'approche de la bombe (plus bas = plus lent/doux)
   camLambda: 2.7, // vitesse d'approche caméra
@@ -169,6 +177,22 @@ export const FOCUS_DEFAULTS = {
   topPopShiftX: 0.15, // décalage latéral local pendant l'éjection
   topFallDuration: 0.31, // durée (s) de la chute (easeIn, façon gravité)
   topFallDistance: 4, // distance locale de chute sous sa position d'origine
+};
+
+// Écran en portrait (téléphone) : trop étroit pour la bombe + la télé, on garde
+// l'ancien gros plan centré sur la bombe. Remplace ces clés de FOCUS_DEFAULTS.
+export const FOCUS_PORTRAIT = {
+  focusY: 0.04,
+  focusZOffset: 1,
+  lookY: 0,
+  camY: 0,
+  camZOffset: 3.5,
+  focusXFrac: 0,
+  camXFrac: 0,
+  lookXFrac: 0,
+  lookZOffset: 0,
+  fov: 48,
+  fisheye: 0,
 };
 
 // Éclairage, matériaux et fond.

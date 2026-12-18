@@ -13,6 +13,7 @@ import {
   CAM_DEFAULTS,
   FX_DEFAULTS,
   FOCUS_DEFAULTS,
+  FOCUS_PORTRAIT,
   LIGHT_DEFAULTS,
   MATERIAL_DEFAULTS,
   BG_DEFAULTS,
@@ -40,6 +41,9 @@ const { damp, lerp } = THREE.MathUtils;
 // venait de la réponse PBR) : sans cette teinte, il rendrait presque blanc.
 const RACK_TOON_COLOR = "#9a9a9a";
 const HOVER_SCALE = 1.07;
+// Distance mini des contrôles orbit. Levée (avec la distance maxi) pendant le gros plan : sinon elle repousse
+// la caméra et les réglages de cadrage (FOCUS_DEFAULTS) ne font plus ce qu'ils disent.
+const ORBIT_MIN_DISTANCE = 3.5;
 const HOVER_LAMBDA = 17; // ≈ l'ancien lerp(0.25) par frame à 60 fps, mais indépendant du framerate
 const CLICK_TOLERANCE_PX = 5; // au-delà, un pointerdown→pointerup est un drag, pas un clic
 // 1.5 au lieu de 2 : l'image passe par plusieurs passes plein écran, et le grain /
@@ -335,7 +339,7 @@ export class SprayShelfScene {
     const camera = this.camera;
     const rackW = box.max.x - box.min.x;
     const rackH = box.max.y - box.min.y;
-    const vFov = (camera.fov * Math.PI) / 180;
+    const vFov = (CAM_DEFAULTS.fov * Math.PI) / 180; // pas camera.fov : il change pendant un gros plan
     const hFov = 2 * Math.atan(Math.tan(vFov / 2) * camera.aspect);
     const fitD = Math.max(rackH / (2 * Math.tan(vFov / 2)), rackW / (2 * Math.tan(hFov / 2))) * 1.12;
     this.fitD = fitD;
@@ -363,7 +367,7 @@ export class SprayShelfScene {
     const oldFit = this.fitD;
     this.computeFraming(this.rackBox);
     if (!this.controls || !oldFit) return; // avant setupControls : rien d'autre à mettre à jour
-    this.controls.maxDistance = this.fitD * 2.2;
+    if (!this.cameraAway) this.controls.maxDistance = this.fitD * 2.2; // (levée pendant un gros plan)
     const k = this.fitD / oldFit;
     if (Math.abs(k - 1) < 1e-3) return;
     const scaleFrom = (pos, center) => pos.sub(center).multiplyScalar(k).add(center);
@@ -387,7 +391,7 @@ export class SprayShelfScene {
     );
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
-    controls.minDistance = 3.5;
+    controls.minDistance = ORBIT_MIN_DISTANCE;
     controls.maxDistance = (this.fitD || 12) * 2.2;
     controls.maxPolarAngle = 1.75;
     if (DECOR.enabled) {
@@ -576,8 +580,6 @@ export class SprayShelfScene {
   /** Sort une bombe du rayon et affiche son projet (depuis le rayon ou depuis une autre bombe). */
   focusCan(g) {
     if (this.introActive || !g || this.focused === g) return;
-    const fp = this.focusParams;
-    const box = this.rackBox;
 
     if (this.focused) {
       // passage direct d'un projet à l'autre : l'ancienne bombe rentre au rayon
@@ -597,10 +599,10 @@ export class SprayShelfScene {
     this.cameraAway = true;
     this.canDragging = false;
     this.controls.enabled = false;
+    this.controls.minDistance = 0;
+    this.controls.maxDistance = Infinity;
     this.transitionEnergy = 1;
-    this.focusPos = new THREE.Vector3(0, fp.focusY, box.max.z + fp.focusZOffset);
-    this.focusLook = new THREE.Vector3(0, fp.lookY, this.focusPos.z);
-    this.camFocusPos = new THREE.Vector3(0, fp.camY, this.focusPos.z + fp.camZOffset);
+    this.computeFocusPose();
     this.topFallStart = this.totalTime; // relance la séquence éjection + chute du piston
     this.selected = g.userData;
     this.setHoverGroup(null);
@@ -608,6 +610,35 @@ export class SprayShelfScene {
     setSelected(this.selected);
     setProjectNav(this.adjacentProjects());
     this.setCursor("grab");
+  }
+
+  /**
+   * Poses du gros plan (bombe, caméra, point visé) d'après FOCUS_DEFAULTS, ou
+   * FOCUS_PORTRAIT sur un écran en hauteur. X en fraction de la largeur de l'armoire.
+   */
+  computeFocusPose() {
+    const fp = this.camera.aspect < 1 ? { ...this.focusParams, ...FOCUS_PORTRAIT } : this.focusParams;
+    const box = this.rackBox;
+    const rackW = box.max.x - box.min.x;
+    const canZ = box.max.z + fp.focusZOffset;
+    (this.focusPos ||= new THREE.Vector3()).set(rackW * fp.focusXFrac, fp.focusY, canZ);
+    (this.focusLook ||= new THREE.Vector3()).set(rackW * fp.lookXFrac, fp.lookY, canZ + fp.lookZOffset);
+    (this.camFocusPos ||= new THREE.Vector3()).set(rackW * fp.camXFrac, fp.camY, canZ + fp.camZOffset);
+    this.focusFov = fp.fov;
+    this.focusFisheye = fp.fisheye;
+  }
+
+  /** Rapproche le champ de vision de la caméra de `target` (degrés). */
+  dampFov(target, lambda, dt) {
+    const cam = this.camera;
+    if (Math.abs(cam.fov - target) < 1e-3) return;
+    cam.fov += (target - cam.fov) * (1 - Math.exp(-lambda * dt));
+    cam.updateProjectionMatrix();
+  }
+
+  /** Réglage en direct (panneau ?debug) : recalcule le gros plan de la bombe sortie. */
+  refocus() {
+    if (this.focused) this.computeFocusPose();
   }
 
   /** Range la bombe exposée et ferme le panneau. */
@@ -752,6 +783,8 @@ export class SprayShelfScene {
     if (!this.canDragging) f.userData.pivot.rotation.y += fp.spinSpeed * dt; // rotation d'exposition
     dampVec3(this.camera.position, this.camFocusPos, fp.camLambda, dt);
     dampVec3(this.controls.target, this.focusLook, fp.lookLambda, dt);
+    this.dampFov(this.focusFov, fp.camLambda, dt);
+    this.fx.fisheye = THREE.MathUtils.damp(this.fx.fisheye, this.focusFisheye, fp.camLambda, dt);
 
     const { topPiece, topHomePos: home, fallSign: sign } = f.userData;
     if (!topPiece || this.topFallStart == null) return;
@@ -793,10 +826,16 @@ export class SprayShelfScene {
     const controls = this.controls;
     dampVec3(camera.position, this.camHomePos, fp.camLambda, dt);
     dampVec3(controls.target, this.homeLook, fp.lookLambda, dt);
+    this.dampFov(CAM_DEFAULTS.fov, fp.camLambda, dt);
+    this.fx.fisheye = THREE.MathUtils.damp(this.fx.fisheye, 0, fp.camLambda, dt);
     if (camera.position.distanceTo(this.camHomePos) < 0.02 && controls.target.distanceTo(this.homeLook) < 0.02) {
       camera.position.copy(this.camHomePos);
       controls.target.copy(this.homeLook);
+      this.dampFov(CAM_DEFAULTS.fov, Infinity, 1);
+      this.fx.fisheye = 0;
       this.cameraAway = false;
+      controls.minDistance = ORBIT_MIN_DISTANCE;
+      controls.maxDistance = this.fitD * 2.2;
       controls.enabled = true;
     }
   }

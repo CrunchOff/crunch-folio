@@ -99,10 +99,27 @@ function renderLinks(links) {
   return el("div", "ppage__links", [el("h2", "ppage__label", "Liens"), el("ul", null, items)]);
 }
 
+/** Crédits des musiques utilisées dans les vidéos du projet (champ `music`). */
+function renderMusic(music) {
+  if (!music || !music.length) return null;
+  const items = music.map(({ title, artist, href }) => {
+    const label = `${title} — ${artist}`;
+    if (!href) return el("li", null, label);
+    const a = el("a", null, `${label} ↗`);
+    a.href = href;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    return el("li", null, [a]);
+  });
+  return el("div", "ppage__links ppage__music", [el("h2", "ppage__label", "Musique"), el("ul", null, items)]);
+}
+
 function renderBody(proj) {
   const paras = proj.comingSoon ? ["Ce projet arrive bientôt sur le rayon : textes et visuels en préparation."] : proj.body || [];
   const text = el("div", "ppage__text", paras.map((p) => el("p", null, p)));
-  return el("section", "ppage__body", [text, renderLinks(proj.links)]);
+  const asideParts = [renderLinks(proj.links), renderMusic(proj.music)].filter(Boolean);
+  const aside = asideParts.length ? el("aside", "ppage__aside", asideParts) : null;
+  return el("section", "ppage__body", [text, aside]);
 }
 
 function renderGallery(proj, images) {

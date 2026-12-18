@@ -44,7 +44,6 @@ export const els = {
   lightboxCount: $("lightbox-count"),
   caption: $("focus-caption"),
   captionDot: $("caption-dot"),
-  captionKicker: $("caption-kicker"),
   captionTitle: $("caption-title"),
   captionOpen: $("caption-open"),
   captionPrev: $("caption-prev"),
@@ -310,7 +309,7 @@ export function setSelected(userData) {
 
 // ------------------------------------------------------------------ légende (mode "page")
 
-/** Légende discrète sous la bombe sortie : titre + lien vers la page du projet. */
+/** Légende sous la bombe sortie : nom du projet + lien vers sa page (pas le nom de la bombe). */
 function setCaption(userData) {
   els.caption.hidden = !userData;
   if (!userData) return;
@@ -318,8 +317,7 @@ function setCaption(userData) {
   const proj = PROJECTS[s.project];
   playSprayStamp(s.cap);
   els.captionDot.style.background = s.cap;
-  els.captionKicker.textContent = `${s.brand} — ${s.color}`;
-  els.captionTitle.textContent = proj ? proj.title : `Projet à associer — ${s.color}`;
+  els.captionTitle.textContent = proj ? proj.title : "Projet à venir";
   els.captionOpen.hidden = !proj;
   els.captionOpen.href = proj ? `#/projet/${encodeURIComponent(s.project)}` : "#";
   els.caption.classList.remove("is-entering");
@@ -350,7 +348,7 @@ function setPanel(userData) {
   const proj = PROJECTS[s.project];
   // visuel du projet s'il en a un, sinon l'étiquette de la bombe elle-même
   els.infoLabel.style.backgroundImage = `url(${JSON.stringify((proj && proj.label) || userData.label)})`;
-  els.infoProjTitle.textContent = proj ? proj.title : `Projet à associer — ${s.color}`;
+  els.infoProjTitle.textContent = proj ? proj.title : "Projet à venir";
   els.infoProjDesc.textContent = proj ? proj.desc : PROJECT_DESC;
   els.infoBody.scrollTop = 0;
   // petit fondu du contenu à chaque changement de projet (flèches)

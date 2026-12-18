@@ -13,6 +13,8 @@ export const VhsShader = {
     time: { value: 0 },
     linesCount: { value: 480 },
     opacity: { value: 0.16 }, // trames
+    fisheye: { value: 0 }, // déformation en barillet (0 = aucune)
+    aspect: { value: 1 }, // largeur / hauteur de l'image
   },
   vertexShader: `
     varying vec2 vUv;
@@ -24,13 +26,22 @@ export const VhsShader = {
   fragmentShader: `
     #include <common>
     uniform sampler2D tDiffuse;
-    uniform float amount, angle, intensity, time, linesCount, opacity;
+    uniform float amount, angle, intensity, time, linesCount, opacity, fisheye, aspect;
     varying vec2 vUv;
     void main() {
+      // fisheye : déformation en barillet, normalisée pour que les coins de
+      // l'image restent aux coins (pas de bord noir)
+      vec2 uv = vUv;
+      if (fisheye > 0.0) {
+        vec2 p = (vUv - 0.5) * vec2(aspect, 1.0);
+        float corner = 0.25 * (aspect * aspect + 1.0);
+        p *= (1.0 + fisheye * dot(p, p)) / (1.0 + fisheye * corner);
+        uv = p / vec2(aspect, 1.0) + 0.5;
+      }
       // aberration chromatique
       vec2 offset = amount * vec2(cos(angle), sin(angle));
-      vec4 base = texture2D(tDiffuse, vUv);
-      vec3 c = vec3(texture2D(tDiffuse, vUv + offset).r, base.g, texture2D(tDiffuse, vUv - offset).b);
+      vec4 base = texture2D(tDiffuse, uv);
+      vec3 c = vec3(texture2D(tDiffuse, uv + offset).r, base.g, texture2D(tDiffuse, uv - offset).b);
       // grain
       float noise = rand(fract(vUv + time));
       c = mix(c, c + c * clamp(0.1 + noise, 0.0, 1.0), intensity);
