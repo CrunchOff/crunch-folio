@@ -28,7 +28,7 @@ Suivi des retours et des prochaines étapes du site. Ce fichier n'est pas publi�
 #### [x] Son des vidéos quand on scrolle (page projet)
 - Retour 18/12/2026 : la 1re vidéo continuait avec le son quand on descendait voir
   les autres.
-- Fait dans `site-test` (`src/mediaFocus.js`) : une vidéo qui sort de l'écran baisse
+- En ligne depuis le 19/12/2026 (`src/mediaFocus.js`) : une vidéo qui sort de l'écran baisse
   le son en fondu puis se met en pause (vidéos et YouTube). Une seule vidéo joue avec
   le son à la fois.
 - Son activé : les vidéos de la galerie démarrent avec le son au clic sur play ; la
@@ -40,7 +40,7 @@ Suivi des retours et des prochaines étapes du site. Ce fichier n'est pas publi�
   l'animation `recBlink` utilise `steps(2)` (`css/project-page.css`), donc l'opacité saute
   d'un coup au lieu de varier.
 - Fait : passé en `ease-in-out` (ex. `animation: recBlink 1.6s ease-in-out infinite`)
-  pour une pulsation fluide, à appliquer dans `site-test` puis `site`.
+  pour une pulsation fluide. En ligne depuis le 19/12/2026.
 
 ### Contenu des projets
 
@@ -120,3 +120,8 @@ Suivi des retours et des prochaines étapes du site. Ce fichier n'est pas publi�
 - [x] 18/12/2026 — Sécurité (CSP, SRI, debug local uniquement) et performances.
 - [x] 18/12/2026 — Email retiré du HTML, favicon logo ovale.
 - [x] 18/12/2026 — Page dédiée par projet, légende du rayon, nouveau cadrage, crédits musique.
+- [x] 19/12/2026 — Barre du rayon agrandie (nom du projet seul), cadrage caméra décalé vers la
+  télé (réglages via `?debug=cadrage` : FOV, recul, fisheye), crédit « Videogame » de Ikaz Boi.
+- [x] 19/12/2026 — Page projet : son des vidéos en fondu puis pause au scroll, son au clic,
+  une seule vidéo sonore à la fois ; « ● REC » qui pulse en douceur.
+- [x] 19/12/2026 — Roadmap : dates des projets, aperçu télé Horsfer, Visiophare (stage DSAA) notés.
