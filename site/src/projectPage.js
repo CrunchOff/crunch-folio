@@ -5,6 +5,7 @@
 import { PROJECTS } from "./projects.js";
 import { canForProjectKey } from "./catalog.js";
 import { createMediaEl, makeZoomable, setLightboxImages, openLightbox } from "./ui.js";
+import { watchMedia, unwatchMedia } from "./mediaFocus.js";
 
 const root = document.getElementById("project-page");
 
@@ -60,10 +61,32 @@ function renderBar(index, total) {
   return el("header", "ppage__bar", [back, el("span", "ppage__brand", "CRUNCH FOLIO"), osd]);
 }
 
+/**
+ * Le visiteur a déjà cliqué sur le site (bombe → « Voir le projet ») : les navigateurs
+ * autorisent alors la lecture automatique avec le son. Arrivée par un lien direct :
+ * pas de clic, la vidéo principale démarre muette.
+ */
+const soundAllowed = () => !!navigator.userActivation?.hasBeenActive;
+
+/** Vidéo principale : lecture auto avec le son si possible, sinon muette. */
+function autoplayHero(video) {
+  if (!soundAllowed()) return; // reste en lecture auto muette (attribut autoplay)
+  video.autoplay = false;
+  video.muted = false;
+  video.play().catch(() => {
+    // son refusé malgré tout (réglage du navigateur) : repli en lecture muette
+    video.muted = true;
+    video.play().catch(() => {});
+  });
+}
+
 function renderHero(proj, images) {
   const frame = el("div", "ppage__hero-frame");
   if (proj.hero) {
     const media = createMediaEl(proj.hero, { autoplay: true, title: proj.title });
+    if (proj.hero.type === "video") autoplayHero(media);
+    // YouTube : lecture auto seulement avec le son autorisé (sinon le lecteur attend un clic)
+    if (proj.hero.type === "youtube" && soundAllowed()) media.src += "&autoplay=1";
     if (proj.hero.type === "image") {
       images.push({ src: proj.hero.src, alt: proj.title });
       makeZoomable(media, proj.hero.src);
@@ -162,6 +185,7 @@ function renderNav(key) {
 
 /** Arrête vidéos et iframes (sinon le son et les téléchargements continuent). */
 export function clearProjectPage() {
+  unwatchMedia();
   root.querySelectorAll("video").forEach((v) => {
     v.pause();
     v.removeAttribute("src");
@@ -190,6 +214,7 @@ export function renderProjectPage(key, spec = canForProjectKey(key)) {
     renderGallery(proj, images),
   ]);
   root.append(renderBar(index, keys.length), article, renderNav(key));
+  watchMedia(root); // son coupé en fondu quand une vidéo sort de l'écran
   setLightboxImages(images.filter((im, i) => images.findIndex((o) => o.src === im.src) === i));
   root.scrollTop = 0;
   return true;

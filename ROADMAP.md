@@ -25,6 +25,23 @@ Suivi des retours et des prochaines étapes du site. Ce fichier n'est pas publi�
 - Distributeur Mystérieux : « Videogame » de Ikaz Boi.
 - D'autres crédits à ajouter (liste à fournir).
 
+#### [x] Son des vidéos quand on scrolle (page projet)
+- Retour 18/12/2026 : la 1re vidéo continuait avec le son quand on descendait voir
+  les autres.
+- Fait dans `site-test` (`src/mediaFocus.js`) : une vidéo qui sort de l'écran baisse
+  le son en fondu puis se met en pause (vidéos et YouTube). Une seule vidéo joue avec
+  le son à la fois.
+- Son activé : les vidéos de la galerie démarrent avec le son au clic sur play ; la
+  vidéo principale démarre avec le son quand on vient du rayon (clic sur « Voir le
+  projet »), muette quand on arrive par un lien direct (règle des navigateurs).
+
+#### [x] Clignotement « ● REC » saccadé (page projet)
+- Dans le bandeau du haut de la page projet, le « ● REC » rouge clignote par à-coups :
+  l'animation `recBlink` utilise `steps(2)` (`css/project-page.css`), donc l'opacité saute
+  d'un coup au lieu de varier.
+- Fait : passé en `ease-in-out` (ex. `animation: recBlink 1.6s ease-in-out infinite`)
+  pour une pulsation fluide, à appliquer dans `site-test` puis `site`.
+
 ### Contenu des projets
 
 #### [ ] Compléter les projets manquants (textes et surtout visuels)
@@ -36,6 +53,14 @@ Suivi des retours et des prochaines étapes du site. Ce fichier n'est pas publi�
 - 18/12/2026 : les propositions de contenu trouvées dans tes dossiers ne conviennent
   pas. Tu fourniras toi-même textes et visuels.
 
+#### [ ] Dates des projets — **dates à fournir par toi**
+- Afficher la date (au moins l'année) de chaque projet.
+- Le champ `year` existe déjà dans `site/src/projects.js` : il s'affiche en premier
+  dans les étiquettes, sous le titre de la page projet. Seul Stage Novomax en a une
+  (2022).
+- Pistes : l'afficher aussi en plus visible (ex. « DOSSIER 04 / 15 — 2023 » dans le
+  bandeau du haut, ou à côté du titre), et éventuellement trier les projets par date.
+
 #### [ ] Visuel pour l'aperçu télé de Horsfer Media — **à fournir par toi**
 - Au survol d'une bombe, la télé du décor joue la vidéo du projet. Horsfer n'a que
   des vidéos YouTube, que la télé ne peut pas lire (elle affiche « PAS D'APERÇU ») :
@@ -43,6 +68,8 @@ Suivi des retours et des prochaines étapes du site. Ce fichier n'est pas publi�
   du projet (`site/src/projects.js`).
 
 #### [ ] Ajouter de nouveaux projets
+- **Visiophare** (stage de DSAA) : à ajouter à la liste des projets. Textes, visuels
+  et date à fournir par toi.
 - Créer le projet dans `site/src/projects.js`, puis le relier à une bombe
   (entrée `CANS` dans `site/src/config.js`). Prévoir de la place sur le rayon
   si les 19 bombes ne suffisent plus.

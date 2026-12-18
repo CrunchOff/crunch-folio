@@ -216,10 +216,11 @@
 
 .ppage__rec {
   color: #ff3b3b;
-  animation: recBlink 1.2s steps(2) infinite;
+  animation: recBlink 1.6s ease-in-out infinite; /* pulsation douce (pas steps : saccadé) */
 }
 
 @keyframes recBlink {
+  0%, 100% { opacity: 1; }
   50% { opacity: 0.25; }
 }
 

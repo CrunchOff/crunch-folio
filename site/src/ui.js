@@ -5,6 +5,7 @@
 
 import { SHOW_HINT, CONTACT_EMAIL, PROJECT_VIEW } from "./config.js";
 import { PROJECTS, PROJECT_DESC } from "./projects.js";
+import { withYouTubeApi } from "./mediaFocus.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -256,7 +257,9 @@ export function setProjectNav({ prev, next }) {
 export function createMediaEl(item, { autoplay = false, title = "" } = {}) {
   if (item.type === "youtube") {
     const iframe = document.createElement("iframe");
-    iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(item.id)}`;
+    // enablejsapi : permet à mediaFocus.js de baisser le son / mettre en pause au scroll
+    iframe.src = withYouTubeApi(`https://www.youtube-nocookie.com/embed/${encodeURIComponent(item.id)}`);
+    iframe.dataset.ytId = item.id;
     iframe.title = title ? `Vidéo — ${title}` : "Vidéo YouTube";
     iframe.loading = "lazy";
     iframe.allow = "accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen";
@@ -274,7 +277,9 @@ export function createMediaEl(item, { autoplay = false, title = "" } = {}) {
   }
   const video = document.createElement("video");
   video.src = item.src;
-  video.muted = true;
+  // muette seulement en lecture auto (sinon bloquée par les navigateurs) ; une vidéo
+  // lancée par un clic sur « play » démarre avec le son
+  video.muted = autoplay;
   video.loop = true;
   video.playsInline = true;
   video.controls = true;
