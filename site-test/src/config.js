@@ -6,6 +6,11 @@
 export const AUTO_ROTATE = false;
 export const SHOW_HINT = true;
 
+// Affichage d'un projet au clic sur une bombe :
+//   "page"  → la bombe sort du rayon avec une légende, puis page dédiée (#/projet/<id>)
+//   "panel" → ancien panneau par-dessus la scène (#info-modal)
+export const PROJECT_VIEW = "page";
+
 // Adresse de contact (lien EMAIL du pied de page), en deux morceaux pour
 // qu'elle n'apparaisse jamais en clair dans le HTML : les robots qui
 // aspirent les adresses lisent le HTML sans exécuter le JS.

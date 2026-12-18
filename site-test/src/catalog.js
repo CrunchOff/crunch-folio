@@ -32,3 +32,16 @@ export function buildCatalog() {
   }
   return [...CANS, ...auto];
 }
+
+let cached = null;
+
+/** Catalogue calculé une seule fois (partagé par la scène et la page projet). */
+export function getCatalog() {
+  if (!cached) cached = buildCatalog();
+  return cached;
+}
+
+/** Première bombe du catalogue qui porte ce projet (sa couleur sert d'accent à la page). */
+export function canForProjectKey(key) {
+  return getCatalog().find((c) => c.project === key) || null;
+}

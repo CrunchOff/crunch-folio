@@ -21,6 +21,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preload" href="fonts/DINdong.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/project-page.css">
 <!-- three.js depuis le CDN (build minifié) : "three" et "three/addons/…" résolus ici.
      "integrity" : empreinte SHA-384 de chaque fichier CDN utilisé (à mettre à jour si on
      change de version de three.js ou si on importe un nouvel addon). -->
@@ -70,6 +71,8 @@
 <link rel="modulepreload" href="src/config.js">
 <link rel="modulepreload" href="src/projects.js">
 <link rel="modulepreload" href="src/catalog.js">
+<link rel="modulepreload" href="src/router.js">
+<link rel="modulepreload" href="src/projectPage.js">
 <link rel="modulepreload" href="src/scene/SprayShelfScene.js">
 <link rel="modulepreload" href="src/scene/postfx.js">
 <link rel="modulepreload" href="src/scene/shaders.js">
@@ -122,6 +125,20 @@
   <div id="spray-stamp" class="spray-stamp" aria-hidden="true">
     <div id="spray-stamp-shape" class="spray-stamp__shape"></div>
   </div>
+
+  <!-- légende de la bombe sortie du rayon (mode PROJECT_VIEW = "page", config.js) -->
+  <div id="focus-caption" class="focus-caption" hidden>
+    <button id="caption-prev" class="focus-caption__nav" type="button" aria-label="Projet précédent"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="focus-caption__body">
+      <div class="focus-caption__kicker"><span id="caption-dot" class="focus-caption__dot"></span><span id="caption-kicker"></span></div>
+      <div id="caption-title" class="focus-caption__title"></div>
+    </div>
+    <a id="caption-open" class="focus-caption__open" href="#">Voir le projet <span aria-hidden="true">▸</span></a>
+    <button id="caption-next" class="focus-caption__nav" type="button" aria-label="Projet suivant"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+
+  <!-- page dédiée d'un projet (#/projet/<id>), construite par src/projectPage.js -->
+  <div id="project-page" class="ppage" role="region" aria-labelledby="ppage-title" hidden></div>
 
   <!-- conteneur transparent aux clics : cliquer à côté du panneau ferme le projet -->
   <div id="info-modal" class="info-modal" hidden>

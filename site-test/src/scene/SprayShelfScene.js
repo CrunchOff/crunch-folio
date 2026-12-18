@@ -27,7 +27,7 @@ import {
 import { buildDecor } from "./decor.js";
 import { createPreviewScreen } from "./screen.js";
 import { PROJECTS } from "../projects.js";
-import { buildCatalog } from "../catalog.js";
+import { getCatalog } from "../catalog.js";
 import { setLoading, setError, setHover, setSelected, setProjectNav, buildStampMasks, setPageBackground } from "../ui.js";
 import { VhsPostFx } from "./postfx.js";
 import { setupBackground, setupLights } from "./environment.js";
@@ -74,13 +74,16 @@ export class SprayShelfScene {
     this.lastDrag = [0, 0];
     this.topFallStart = null;
 
+    this.paused = false; // rendu suspendu (page projet par-dessus la scène)
+    this.running = false; // boucle d'animation lancée (fin de init)
+
     this.introActive = true;
     this.introElapsed = 0;
     this.introHold = BOOT_DEFAULTS.introDelay; // secondes d'attente avant que la caméra bouge
 
     this.raycaster = new THREE.Raycaster();
     this.pointer = new THREE.Vector2();
-    this.cans = buildCatalog(); // CANS + une bombe auto pour chaque projet sans bombe
+    this.cans = getCatalog(); // CANS + une bombe auto pour chaque projet sans bombe
   }
 
   async init() {
@@ -270,8 +273,30 @@ export class SprayShelfScene {
     if (remaining > 0) await new Promise((r) => setTimeout(r, remaining));
 
     setLoading(false);
-    this.clock.getDelta(); // ignore le temps passé à charger
-    renderer.setAnimationLoop(() => this.tick());
+    this.running = true;
+    // page projet ouverte pendant le chargement : la boucle démarre à sa fermeture
+    if (!this.paused) this.startLoop();
+  }
+
+  startLoop() {
+    this.clock.getDelta(); // ignore le temps écoulé hors boucle (chargement, pause)
+    this.renderer.setAnimationLoop(() => this.tick());
+  }
+
+  /**
+   * Suspend / reprend le rendu. Utilisé quand une page projet couvre la scène :
+   * la scène reste en mémoire (pas de rechargement au retour) mais ne coûte plus rien.
+   */
+  setPaused(paused) {
+    if (this.paused === paused) return;
+    this.paused = paused;
+    if (!this.running) return; // init pas terminé : il lira this.paused
+    if (paused) {
+      this.renderer.setAnimationLoop(null);
+      if (this.screen) this.screen.idle(); // coupe la vidéo de la télé (relancée au prochain survol)
+    } else {
+      this.startLoop();
+    }
   }
 
   async loadLabelTextures() {
