@@ -3,7 +3,7 @@
 // effet tampon spray). La scène 3D n'utilise que ces fonctions, jamais les
 // éléments DOM bruts, pour garder l'état du HUD centralisé ici.
 
-import { SHOW_HINT } from "./config.js";
+import { SHOW_HINT, CONTACT_EMAIL } from "./config.js";
 import { PROJECTS, PROJECT_DESC } from "./projects.js";
 
 const $ = (id) => document.getElementById(id);
@@ -43,6 +43,10 @@ export const els = {
   lightboxNext: $("lightbox-next"),
   lightboxCount: $("lightbox-count"),
 };
+
+// Le lien EMAIL est reconstitué ici plutôt qu'écrit dans index.html (anti-spam).
+const emailLink = $("email-link");
+if (emailLink) emailLink.href = `mailto:${CONTACT_EMAIL.user}@${CONTACT_EMAIL.domain}`;
 
 // Doit correspondre à la transition d'opacité de .loading (style.css).
 const LOADING_FADE_MS = 1300;

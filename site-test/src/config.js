@@ -6,6 +6,11 @@
 export const AUTO_ROTATE = false;
 export const SHOW_HINT = true;
 
+// Adresse de contact (lien EMAIL du pied de page), en deux morceaux pour
+// qu'elle n'apparaisse jamais en clair dans le HTML : les robots qui
+// aspirent les adresses lisent le HTML sans exécuter le JS.
+export const CONTACT_EMAIL = { user: "victor.liger28", domain: "gmail.com" };
+
 export const MODELS = {
   rack: "assets/models/armoire.glb",
   spray: "assets/models/spray.glb",
