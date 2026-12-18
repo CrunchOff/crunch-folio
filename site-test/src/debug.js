@@ -1,11 +1,12 @@
 // Panneau de réglage (index.html?debug uniquement) : luminosité des textures,
-// éclairage et fond, en direct.
+// éclairage, fond et cadrage de la bombe sélectionnée, en direct.
 //  - Les réglages sont gardés dans ce navigateur : ils survivent au rechargement.
-//  - "Copier les réglages" met les blocs BRIGHTNESS, LIGHT_DEFAULTS, BG_DEFAULTS et GRADE_DEFAULTS
+//  - "Copier les réglages" met les blocs BRIGHTNESS, LIGHT_DEFAULTS, BG_DEFAULTS, GRADE_DEFAULTS et FOCUS_DEFAULTS
 //    dans le presse-papier, à coller dans src/config.js pour les rendre définitifs.
 //  - "Revenir aux valeurs du fichier" oublie les réglages du navigateur.
+//  - index.html?debug=cadrage : seulement le cadrage de la bombe sélectionnée.
 
-import { BRIGHTNESS, LIGHT_DEFAULTS, BG_DEFAULTS, GRADE_DEFAULTS } from "./config.js";
+import { BRIGHTNESS, LIGHT_DEFAULTS, BG_DEFAULTS, GRADE_DEFAULTS, FOCUS_DEFAULTS } from "./config.js";
 import { setError } from "./ui.js";
 
 const STORE = "crunchfolio-debug-reglages";
@@ -50,11 +51,33 @@ const LEVELS = [
   ["outWhite", "Blanc (sortie)", 0.5, 1, 0.005],
 ];
 
+// Cadrage quand une bombe est sélectionnée (écran en largeur ; en hauteur, voir
+// FOCUS_PORTRAIT dans config.js) : [clé de FOCUS_DEFAULTS, libellé, min, max].
+// X en fraction de la largeur de l'armoire (0 = milieu, 0.5 = bord droit, ~1 = télé).
+const FOCUS = [
+  ["focusXFrac", "Bombe : gauche ← → droite", -1.5, 2.5],
+  ["focusY", "Bombe : bas ← → haut", -3, 3],
+  ["focusZOffset", "Bombe : sortie vers l'avant", 0, 8],
+  ["camXFrac", "Caméra : gauche ← → droite", -2, 3],
+  ["camY", "Caméra : bas ← → haut", -3, 8],
+  ["camZOffset", "Caméra : recul derrière la bombe", 0.2, 20],
+  ["lookXFrac", "Regard : gauche ← → droite", -2, 3],
+  ["lookY", "Regard : bas ← → haut", -3, 5],
+  ["lookZOffset", "Regard : profondeur (− = plus loin)", -12, 4],
+  ["fov", "Champ de vision (degrés)", 5, 150],
+  ["fisheye", "Fisheye (déformation)", 0, 4],
+];
+
 const SUN_DIR = [
   ["sunX", "Gauche ← → droite"],
   ["sunY", "Bas ← → haut"],
   ["sunZ", "Arrière ← → avant"],
 ];
+
+/** Seulement les clés de cadrage réglables dans le panneau (pas les vitesses). */
+function pick(defaults) {
+  return Object.fromEntries(FOCUS.map(([k]) => [k, defaults[k]]));
+}
 
 function loadSaved() {
   try {
@@ -86,6 +109,7 @@ export async function setupDebugPanel(app) {
     light: { ...LIGHT_DEFAULTS, ...saved.light },
     bg: { ...BG_DEFAULTS, ...saved.bg },
     grade: { ...GRADE_DEFAULTS, ...saved.grade },
+    focus: { ...pick(FOCUS_DEFAULTS), ...saved.focus },
   };
   const persist = () => save(state);
 
@@ -94,8 +118,10 @@ export async function setupDebugPanel(app) {
   for (const [k] of [...LIGHTS, ...SUN_DIR]) if (saved.light && k in saved.light) app.setLight(k, state.light[k]);
   if (saved.bg) app.setBackground(state.bg);
   for (const [k, v] of Object.entries(state.grade)) app.setGrade(k, v);
+  Object.assign(app.focusParams, state.focus);
 
-  const gui = new GUI({ title: "Réglages de luminosité" });
+  const onlyFocus = new URLSearchParams(location.search).get("debug") === "cadrage";
+  const gui = new GUI({ title: onlyFocus ? "Cadrage de la bombe sélectionnée" : "Réglages de luminosité" });
   // la classe .title du site (titre CRUNCH FOLIO) déteint sur les titres du panneau
   const style = document.createElement("style");
   style.textContent =
@@ -169,12 +195,27 @@ export async function setupDebugPanel(app) {
   const levels = grade.addFolder("Niveaux");
   LEVELS.forEach((g) => addGrade(levels, g));
 
+  if (onlyFocus) [tex, light, bg, grade].forEach((f) => f.destroy());
+
+  const focus = onlyFocus ? gui : gui.addFolder("Cadrage d'une bombe sélectionnée");
+  for (const [key, label, min, max] of FOCUS) {
+    focus
+      .add(state.focus, key, min, max, 0.01)
+      .name(label)
+      .onChange((v) => {
+        app.focusParams[key] = v;
+        app.refocus(); // la caméra glisse vers le nouveau cadrage si une bombe est sortie
+        persist();
+      });
+  }
+
   const actions = {
     copier() {
-      const text = [block("BRIGHTNESS", state.tex), block("LIGHT_DEFAULTS", state.light), block("BG_DEFAULTS", state.bg), block("GRADE_DEFAULTS", state.grade)].join("\n\n");
+      const focusBlock = block("FOCUS_DEFAULTS", { ...FOCUS_DEFAULTS, ...state.focus });
+      const text = onlyFocus ? focusBlock : [block("BRIGHTNESS", state.tex), block("LIGHT_DEFAULTS", state.light), block("BG_DEFAULTS", state.bg), block("GRADE_DEFAULTS", state.grade), focusBlock].join("\n\n");
       navigator.clipboard?.writeText(text).catch(() => {});
       console.log(text);
-      setError("Réglages copiés : à coller dans src/config.js (blocs BRIGHTNESS, LIGHT_DEFAULTS, BG_DEFAULTS, GRADE_DEFAULTS)");
+      setError(onlyFocus ? "Cadrage copié (bloc FOCUS_DEFAULTS)" : "Réglages copiés : à coller dans src/config.js (blocs BRIGHTNESS, LIGHT_DEFAULTS, BG_DEFAULTS, GRADE_DEFAULTS, FOCUS_DEFAULTS)");
     },
     reinitialiser() {
       try {
@@ -186,6 +227,9 @@ export async function setupDebugPanel(app) {
       Object.assign(state.light, LIGHT_DEFAULTS);
       Object.assign(state.bg, BG_DEFAULTS);
       Object.assign(state.grade, GRADE_DEFAULTS);
+      Object.assign(state.focus, pick(FOCUS_DEFAULTS));
+      Object.assign(app.focusParams, state.focus);
+      app.refocus();
       for (const [k, v] of Object.entries(state.grade)) app.setGrade(k, v);
       for (const [k, v] of Object.entries(state.tex)) app.setBrightness(k, v);
       for (const [k] of [...LIGHTS, ...SUN_DIR]) app.setLight(k, state.light[k]);

@@ -90,7 +90,17 @@ export class VhsPostFx {
     this.hBlur.enabled = this.vBlur.enabled = px > 0.05;
   }
 
+  /** Déformation fisheye (0 = aucune) ; utilisée pendant le gros plan d'une bombe. */
+  get fisheye() {
+    return this.vhs.uniforms.fisheye.value;
+  }
+
+  set fisheye(k) {
+    this.vhs.uniforms.fisheye.value = k;
+  }
+
   setSize(w, h, pixelRatio) {
+    this.vhs.uniforms.aspect.value = w / Math.max(1, h);
     this.composer.setPixelRatio(pixelRatio);
     this.composer.setSize(w, h);
   }

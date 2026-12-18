@@ -17,9 +17,13 @@ export const PROJECT_DESC =
 //   gallery           → medias additionnels du lecteur, même forme que hero
 //   links             → liens externes annexes (ex: Instagram, site web, Github) : { label, href }
 //   comingSoon        → projet réservé mais pas encore documenté (pas de hero/body)
+//   year, tags        → (optionnel) année et mots-clés affichés sous le titre de la page projet
+//   music             → (optionnel) crédits des musiques utilisées dans les vidéos :
+//                       [{ title, artist, href? }] (href = lien vers le morceau, facultatif)
 export const PROJECTS = {
   empreintes: {
     title: "Empreintes — Expérimentations Plastiques et Numériques",
+    tags: ["Expérimentation plastique", "TouchDesigner", "Python", "Ableton"],
     desc: "Un travail autour de l'empreinte : expérimentations plastiques (pliage, froissage, encre) inspirées de Supports/Surfaces, reliefs générés dans TouchDesigner à partir de ces textures, et sons obtenus par spectrogramme à partir des images.",
     label: "https://www.dropbox.com/scl/fi/wajc54ai7urxf4se7zp2z/empreinte1.jpg?rlkey=nwvhmn6s8qvdllhyxnn7ifimv&st=vx1289ty&raw=1",
     hero: { type: "video", src: "https://www.dropbox.com/scl/fi/vcfhvw0l0k76dfislm2px/LIGER_Victor-Rendu-Empreintes-light-compress.mp4?rlkey=0tz0rpa8o3vc3y0lg55oe4ogp&st=p8cj3cmv&raw=1" },
@@ -36,6 +40,7 @@ export const PROJECTS = {
   },
   coverRework: {
     title: "Cover Rework — Pochette Illmatic revisitée",
+    tags: ["3D", "Blender", "Pochette"],
     desc: "Une modernisation personnelle de la pochette de l'album Illmatic de Nas, réalisée dans Blender avec les techniques de design 3D actuelles, en hommage à ce classique du hip-hop.",
     label: "https://www.dropbox.com/scl/fi/wkdb57vtylq0f7qpnv800/blender-cover-compress.jpg?rlkey=clgtjk30gp6jcexlmem33533e&raw=1",
     hero: { type: "video", src: "https://www.dropbox.com/scl/fi/9phf87e5kf7b08wgl7396/Reels.mp4?rlkey=hhr4s0wn22h2gu3byuqhms00t&raw=1" },
@@ -52,6 +57,7 @@ export const PROJECTS = {
   },
   touchFeedback: {
     title: "TouchDesigner — Feedback Experiments",
+    tags: ["TouchDesigner", "Génératif"],
     desc: "Une série d'expérimentations autour des boucles de feedback dans TouchDesigner, à partir de tutoriels détournés pour obtenir de nouvelles formes et de nouveaux mouvements génératifs.",
     hero: { type: "video", src: "https://www.dropbox.com/scl/fi/g4yferfepkdaf658accrj/FeedBack-Face-Compress.mp4?rlkey=7iht7bq0di2llxr27dwp7u029&raw=1" },
     body: [
@@ -65,6 +71,7 @@ export const PROJECTS = {
   },
   streetFood: {
     title: "Distributeur Mystérieux — Street Food",
+    tags: ["Design prospectif", "IA", "Interface"],
     desc: "De nouvelles formes de distributeurs alimentaires imaginées pour un futur proche : une interface générant des menus par IA, dans une coque transparente qui dévoile un intérieur plus proche du serveur informatique que de la cuisine de rue.",
     hero: { type: "video", src: "https://www.dropbox.com/scl/fi/goao7xsgu7fq8uw0tw3i9/street-food.mp4?rlkey=eo7fik5g3e1iww9a6i9x7dm5p&st=13urpb9a&raw=1" },
     body: [
@@ -73,9 +80,11 @@ export const PROJECTS = {
       "En accentuant l'aspect étrange et automatisé de ce distributeur autonome, j'ai choisi de révéler son fonctionnement interne. Celui-ci évoque davantage un serveur informatique qu'une cuisine de rue traditionnelle, renforçant l'idée d'un futur hybride et intrigant.",
     ],
     gallery: [],
+    music: [{ title: "Videogame", artist: "Ikaz Boi" }],
   },
   horsfer: {
     title: "Horsfer Media — Musique & Culture",
+    tags: ["Vidéo", "Chef opérateur", "Motion design"],
     desc: "Projet associatif d'entretiens et de morceaux mettant en lumière des artistes locaux de Bretagne. Chef opérateur : caméra, lumière, montage, colorimétrie et motion design.",
     label: "https://img.youtube.com/vi/4XKlBPjL23U/hqdefault.jpg",
     hero: { type: "youtube", id: "4XKlBPjL23U" },
@@ -89,6 +98,7 @@ export const PROJECTS = {
   },
   poppyAI: {
     title: "TouchDesigner X AI — Poppy Flower Generation",
+    tags: ["TouchDesigner", "IA", "Live-coding"],
     desc: "La génération pas à pas d'une image par IA, du bruit de pixels jusqu'au résultat, animée en boucle puis transformée en composition audio-réactive présentée en live-coding aux Portes Logiques à Quimper.",
     label: "https://www.dropbox.com/scl/fi/l8be25bd8picpc0jps9kj/gird.jpg?rlkey=we7c1ehbglju5ge5pjo05hovi&raw=1",
     hero: { type: "video", src: "https://www.dropbox.com/scl/fi/losjr2y1s4cfkxr7xsgly/poppy-ai-compress.mp4?rlkey=n3vfbuyg0zfbgo0ap2ahh0lnu&raw=1" },
@@ -105,6 +115,8 @@ export const PROJECTS = {
   },
   stageNovomax: {
     title: "Stage Novomax — Captation & Motion Design",
+    year: 2022,
+    tags: ["Stage", "Motion design", "Captation"],
     desc: "Stage de deuxième année de DN MADe au Novomax (Quimper) : vidéo motion design pour la saison Printemps 2022, aftermovies de concerts, interviews des professeurs et animations.",
     label: "https://img.youtube.com/vi/LEY8n3kAphY/hqdefault.jpg",
     hero: { type: "video", src: "https://www.dropbox.com/scl/fi/blep5if2yzk82xi0g1yn3/Le-Novomax-Programmation-Printemps-2022.mp4?rlkey=c9gzhl0gwn75ytz016ii67x1f&st=slns0707&raw=1" },
@@ -126,6 +138,7 @@ export const PROJECTS = {
   },
   synthe: {
     title: "SYNTHé — Immersion Audiovisuelle",
+    tags: ["Projet de diplôme", "DN MADe", "Audiovisuel"],
     desc: "Projet de fin d'études en DN MADe Numérique explorant l'immersion audiovisuelle liée à l'expérience musicale, à la croisée de la musique et du design numérique.",
     label: "https://www.dropbox.com/scl/fi/xnc7alg863d3q7rdksauw/Affiche-v2-compress.jpg?rlkey=sg43ewsxyg70ar97xbbewktdw&raw=1",
     hero: { type: "youtube", id: "1Tbjhi1TJeQ" },
@@ -141,6 +154,7 @@ export const PROJECTS = {
   },
   instancing3d: {
     title: "TouchDesigner — 3D Instancing",
+    tags: ["TouchDesigner", "Audio-réactif"],
     desc: "Des expérimentations d'instances d'objets 3D dans TouchDesigner, dont les mouvements, formes et vitesses sont modulés en temps réel par l'entrée audio.",
     hero: { type: "video", src: "https://www.dropbox.com/scl/fi/oyzbr1zw5nz0wtcjyenok/instance-3d.mp4?rlkey=sycygks5tu886vnxpl0vfsos0&raw=1" },
     body: [
@@ -151,6 +165,7 @@ export const PROJECTS = {
   },
   rotoscopie: {
     title: "Rotoscopie",
+    tags: ["Vidéo", "Rotoscopie"],
     desc: "Un montage vidéo travaillé image par image façon rotoscopie.",
     hero: { type: "video", src: "https://www.dropbox.com/scl/fi/exwrv8xw6lzb0rt9ccnkv/roto.mp4?rlkey=ie15u6j3dvxqc0rr4uj50ccvd&raw=1" },
     body: ["Un montage vidéo travaillé image par image façon rotoscopie."],
@@ -158,6 +173,7 @@ export const PROJECTS = {
   },
   aiExperiments: {
     title: "AI Experiments",
+    tags: ["IA", "StreamDiffusion", "Deforum", "ComfyUI"],
     desc: "Trois expérimentations autour de l'IA générative vidéo : StreamDiffusion (rendu temps réel guidé par prompt), Deforum Morphing (morphing d'image par prompts successifs) et ComfyUI (animation d'images fixes, créatures mycorhize à la structure en nœuds).",
     label: "https://www.dropbox.com/scl/fi/qheld7j672wg3d75nyfnd/ComfyUI_00015_-1.webp?rlkey=1ok111kiib2uzwzo0t0r3xb2l&raw=1",
     hero: { type: "video", src: "https://www.dropbox.com/scl/fi/rt08zkyt1o5qgwkil49df/render-reel.mp4?rlkey=7hsg9tulsxygac9q7s87z1551&raw=1" },
