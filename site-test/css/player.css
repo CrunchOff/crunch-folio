@@ -1,0 +1,336 @@
+/* Lecteur de musique « CRUNCH·POD » (src/player.js) : baladeur dessiné comme les
+   objets de la scène — aplats, contour noir épais, ombre portée franche (cel-shading). */
+
+/* ---- Bouton « Musique » du pied de page ---- */
+.footer-btn {
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: #060a0d;
+  background: none;
+  border: none;
+  border-bottom: 1px solid rgba(6, 10, 13, 0.35);
+  padding: 0 0 2px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.footer-btn:hover { color: #e95ef3; }
+
+.footer-btn:focus-visible {
+  outline: 2px solid #e95ef3;
+  outline-offset: 2px;
+}
+
+/* mini-égaliseur à côté du libellé : immobile à l'arrêt, danse pendant la lecture */
+.footer-btn__eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 10px;
+}
+
+.footer-btn__eq i {
+  width: 2px;
+  height: 3px;
+  background: currentColor;
+}
+
+.footer-btn.is-playing .footer-btn__eq i { animation: playerEq 0.8s ease-in-out infinite alternate; }
+.footer-btn.is-playing .footer-btn__eq i:nth-child(2) { animation-delay: -0.3s; }
+.footer-btn.is-playing .footer-btn__eq i:nth-child(3) { animation-delay: -0.55s; }
+
+@keyframes playerEq {
+  from { height: 2px; }
+  to { height: 10px; }
+}
+
+/* ---- Appareil ---- */
+.player {
+  position: absolute;
+  left: 32px;
+  bottom: 60px;
+  z-index: 8; /* au-dessus du tampon spray, sous le chargement et la visionneuse */
+}
+
+.player__device {
+  width: 232px;
+  padding: 12px 14px 14px;
+  background: #fafafa;
+  color: #060a0d;
+  border: 2px solid #060a0d;
+  border-radius: 26px;
+  box-shadow: 5px 6px 0 #060a0d;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  animation: playerIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  transform-origin: bottom left;
+}
+
+@keyframes playerIn {
+  from { opacity: 0; transform: translateY(14px) rotate(-3deg) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+
+.player__top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+}
+
+.player__brand { font-weight: 700; }
+
+.player__rec {
+  font-size: 9px;
+  color: #e95ef3;
+  opacity: 0.35;
+}
+
+.player.is-playing .player__rec { animation: playerBlink 1.2s steps(1) infinite; opacity: 1; }
+
+@keyframes playerBlink { 50% { opacity: 0.2; } }
+
+.player__close {
+  margin-left: auto;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid #060a0d;
+  background: #fafafa;
+  color: #060a0d;
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.player__close:hover { background: #e95ef3; color: #fafafa; }
+
+/* ---- Écran LCD (même noir / bleu pâle que l'écran de chargement, trames VHS) ---- */
+.player__screen {
+  position: relative;
+  width: 100%;
+  height: 156px;
+  padding: 8px 10px;
+  background: #05070a;
+  color: #d8f0ff;
+  border: 2px solid #060a0d;
+  border-radius: 8px;
+  box-shadow: inset 0 0 18px rgba(216, 240, 255, 0.12);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  overflow: hidden;
+}
+
+.player__screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.28) 0 1px, transparent 1px 3px);
+}
+
+.player__tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.player__tab {
+  font: inherit;
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #d8f0ff;
+  background: none;
+  border: 1px solid rgba(216, 240, 255, 0.35);
+  border-radius: 3px;
+  padding: 2px 6px;
+  cursor: pointer;
+}
+
+.player__tab[aria-pressed="true"] {
+  background: #d8f0ff;
+  color: #05070a;
+}
+
+.player__view { display: flex; flex-direction: column; gap: 5px; }
+.player__view[hidden] { display: none; }
+
+.player__marquee {
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 12.5px;
+}
+
+.player__title {
+  display: inline-block;
+  padding-left: 100%;
+  animation: playerMarquee 11s linear infinite;
+}
+
+@keyframes playerMarquee {
+  to { transform: translateX(-100%); }
+}
+
+.player__meta,
+.player__times {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9.5px;
+  opacity: 0.75;
+}
+
+.player__viz {
+  width: 100%;
+  height: 34px;
+  display: block;
+}
+
+/* curseurs (position, volume) : piste fine, poignée carrée */
+.player__seek,
+.player__vol input {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 12px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.player__seek::-webkit-slider-runnable-track { height: 3px; background: rgba(216, 240, 255, 0.35); }
+.player__seek::-moz-range-track { height: 3px; background: rgba(216, 240, 255, 0.35); }
+.player__seek::-webkit-slider-thumb { -webkit-appearance: none; width: 8px; height: 10px; margin-top: -3.5px; background: #e95ef3; border: none; }
+.player__seek::-moz-range-thumb { width: 8px; height: 10px; background: #e95ef3; border: none; border-radius: 0; }
+
+/* ---- Onglet VST ---- */
+.player__vsts {
+  list-style: none;
+  margin: 0;
+  padding: 0 2px 0 0;
+  max-height: 116px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-transform: none;
+  scrollbar-width: thin;
+  scrollbar-color: #e95ef3 transparent;
+}
+
+.player__vst { border-left: 2px solid #e95ef3; padding-left: 7px; }
+.player__vst-name { font-size: 12px; line-height: 1.3; letter-spacing: 0.1em; }
+.player__vst-fmt { font-size: 9px; line-height: 1.3; opacity: 0.6; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.player__vst-desc { margin: 3px 0; font-size: 10px; line-height: 1.35; letter-spacing: 0.02em; opacity: 0.85; }
+
+.player__vst-link {
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #e95ef3;
+}
+
+.player__vst-link:hover { color: #d8f0ff; }
+.player__vst-link.is-soon { color: rgba(216, 240, 255, 0.5); }
+
+/* ---- Molette ---- */
+.player__wheel {
+  position: relative;
+  width: 128px;
+  height: 128px;
+  border-radius: 50%;
+  background: #e95ef3;
+  border: 2px solid #060a0d;
+  box-shadow: inset 0 -5px 0 rgba(6, 10, 13, 0.18);
+}
+
+.player__wbtn,
+.player__center {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #060a0d;
+  cursor: pointer;
+  font: inherit;
+}
+
+.player__wbtn { width: 40px; height: 34px; border-radius: 8px; }
+.player__wbtn:hover { color: #fafafa; }
+.player__wbtn--menu { top: 4px; left: 50%; transform: translateX(-50%); font-size: 10px; letter-spacing: 0.12em; }
+.player__wbtn--mute { bottom: 4px; left: 50%; transform: translateX(-50%); }
+.player__wbtn--prev { left: 2px; top: 50%; transform: translateY(-50%); width: 34px; height: 40px; }
+.player__wbtn--next { right: 2px; top: 50%; transform: translateY(-50%); width: 34px; height: 40px; }
+
+.player__center {
+  left: 50%;
+  top: 50%;
+  width: 48px;
+  height: 48px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #fafafa;
+  border: 2px solid #060a0d;
+  transition: transform 0.1s ease;
+}
+
+.player__center:active { transform: translate(-50%, -50%) scale(0.92); }
+.player__center svg { width: 18px; height: 18px; }
+
+.player__wbtn:focus-visible,
+.player__center:focus-visible,
+.player__close:focus-visible,
+.player__tab:focus-visible,
+.player__vst-link:focus-visible,
+.player__seek:focus-visible,
+.player__vol input:focus-visible {
+  outline: 2px solid #060a0d;
+  outline-offset: 2px;
+}
+
+.player__screen :focus-visible { outline-color: #e95ef3; }
+
+/* ---- Volume ---- */
+.player__vol {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+}
+
+.player__vol input::-webkit-slider-runnable-track { height: 4px; background: #060a0d; border-radius: 2px; }
+.player__vol input::-moz-range-track { height: 4px; background: #060a0d; border-radius: 2px; }
+.player__vol input::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; margin-top: -4px; border-radius: 50%; background: #fafafa; border: 2px solid #060a0d; }
+.player__vol input::-moz-range-thumb { width: 9px; height: 9px; border-radius: 50%; background: #fafafa; border: 2px solid #060a0d; }
+
+/* un projet ouvert recouvre ce coin : l'appareil se range (la musique continue) */
+#info-modal:not([hidden]) ~ .player .player__device { display: none; }
+
+@media (max-width: 640px) {
+  .player {
+    left: 12px;
+    bottom: 48px;
+  }
+
+  .player__device { width: min(232px, calc(100vw - 24px)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .player__device { animation: none; }
+  .player__title { animation: none; padding-left: 0; }
+  .player__marquee { text-overflow: ellipsis; }
+  .footer-btn.is-playing .footer-btn__eq i { animation: none; height: 7px; }
+}

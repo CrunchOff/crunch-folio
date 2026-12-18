@@ -22,6 +22,7 @@
 <link rel="preload" href="fonts/DINdong.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/project-page.css">
+<link rel="stylesheet" href="css/player.css">
 <!-- three.js depuis le CDN (build minifié) : "three" et "three/addons/…" résolus ici.
      "integrity" : empreinte SHA-384 de chaque fichier CDN utilisé (à mettre à jour si on
      change de version de three.js ou si on importe un nouvel addon). -->
@@ -73,6 +74,9 @@
 <link rel="modulepreload" href="src/catalog.js">
 <link rel="modulepreload" href="src/router.js">
 <link rel="modulepreload" href="src/projectPage.js">
+<link rel="modulepreload" href="src/player.js">
+<link rel="modulepreload" href="src/player-viz.js">
+<link rel="modulepreload" href="src/music.js">
 <link rel="modulepreload" href="src/scene/SprayShelfScene.js">
 <link rel="modulepreload" href="src/scene/postfx.js">
 <link rel="modulepreload" href="src/scene/shaders.js">
@@ -111,6 +115,7 @@
   <div class="footer-links">
     <a href="https://instagram.com/victorliger.design" target="_blank" rel="noopener noreferrer">Instagram</a>
     <a id="email-link" href="#">Email</a>
+    <button id="player-toggle" class="footer-btn" type="button" aria-expanded="false" aria-controls="player">Musique<span class="footer-btn__eq" aria-hidden="true"><i></i><i></i><i></i></span></button>
   </div>
 
   <div id="drag-hint" class="drag-hint">Glisser pour pivoter · Molette pour zoomer</div>
@@ -181,6 +186,10 @@
     <button id="lightbox-next" class="lightbox__btn lightbox__nav lightbox__nav--next" type="button" aria-label="Image suivante"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div id="lightbox-count" class="lightbox__count"></div>
   </div>
+
+  <!-- lecteur de musique (rempli par src/player.js ; placé après #info-modal pour que
+       player.css puisse le ranger quand un projet est ouvert) -->
+  <div id="player" class="player"></div>
 
 </div>
 

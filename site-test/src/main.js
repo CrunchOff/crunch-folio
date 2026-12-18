@@ -8,6 +8,7 @@ import { els, setLoading, setError, isLightboxOpen, closeLightbox, stepLightbox 
 import { CANS, SHOW_HINT } from "./config.js";
 import { PROJECTS } from "./projects.js";
 import { initRouter, attachScene, isProjectPageOpen, openProject, closeProject, stepProject } from "./router.js";
+import { initPlayer } from "./player.js";
 
 // Mode réglages (?debug) réservé au test en local : en ligne, ni panneau, ni window.app,
 // ni téléchargement de lil-gui.
@@ -15,6 +16,13 @@ const DEBUG =
   /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && new URLSearchParams(location.search).has("debug");
 
 els.dragHint.hidden = !SHOW_HINT;
+
+// lecteur de musique : indépendant de la scène 3D (marche même si WebGL échoue)
+try {
+  initPlayer();
+} catch (e) {
+  console.warn("Lecteur de musique indisponible :", e);
+}
 
 // garde-fou : une bombe qui pointe vers un projet inexistant afficherait un texte générique
 for (const c of CANS) {
