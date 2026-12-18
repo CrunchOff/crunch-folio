@@ -5,24 +5,25 @@ Suivi des retours et des prochaines étapes du site. Ce fichier n'est pas publi�
 
 ## À faire
 
-### [ ] Page dédiée par projet au lieu de la fenêtre
-- **Retour reçu (18/12/2026)** : au clic sur une bombe, le projet s'ouvre dans une
-  fenêtre par-dessus la scène. Ça donne un aspect « fiche produit / e-commerce ».
-  Mieux vaudrait une vraie page dédiée au projet.
-- **Aujourd'hui** : panneau `#info-modal` rempli par `setSelected()` dans
-  `site/src/ui.js`, données dans `site/src/projects.js`.
-- **Pistes à trancher** :
-  - Une page par projet avec sa propre URL (`/projets/<id>/` ou `#/projet/<id>`),
-    partageable et indexable, avec retour vers la scène (bouton + flèche retour
-    du navigateur).
-  - Transition depuis la 3D : la bombe sort du rayon, puis bascule vers la page
-    plein écran (garder l'effet tampon spray comme transition ?).
-  - Mise en page éditoriale plutôt que fiche : grande image / vidéo, texte, galerie,
-    projet suivant / précédent.
-  - Ne pas recharger la scène 3D à chaque aller-retour (routage côté client ou
-    scène gardée en mémoire).
-- **Points d'attention** : la CSP (pas de nouvelle source externe sans l'ajouter),
-  le flux site-test → site, mobile.
+### [x] Page dédiée par projet au lieu de la fenêtre
+- **Retour reçu (18/12/2026)** : la fenêtre par-dessus la scène donnait un aspect
+  « fiche produit / e-commerce ».
+- **Prototype validé (18/12/2026)** : page « moniteur de surveillance » avec sa propre
+  adresse `#/projet/<id>`. En ligne depuis le 18/12/2026.
+- **Retouches demandées avant mise en ligne** :
+  - [x] Barre en bas du rayon (après clic sur une bombe) un peu plus grosse, avec
+    **seulement le nom du projet** : retirer le nom de la bombe (« HOME DECO —
+    PINK ROSE »), qui embrouille et prend de la place.
+  - [x] Cadrage caméra à la sélection (réglable avec `index.html?debug=cadrage`) : se décaler vers la droite pour avoir plus la
+    télé dans le champ, en gardant une partie de l'étagère.
+  - [x] Bug mobile des vidéos YouTube (1/4 du rectangle) : vient de l'émulateur
+    téléphone de Chrome, pas du site. À confirmer sur un vrai téléphone.
+
+#### [~] Crédits musique sur les projets
+- Champ `music` ajouté aux projets, affiché sur la page projet.
+- Afficher le crédit de la musique utilisée dans certaines vidéos de projet.
+- Distributeur Mystérieux : « Videogame » de Ikaz Boi.
+- D'autres crédits à ajouter (liste à fournir).
 
 ### Contenu des projets
 
@@ -32,6 +33,14 @@ Suivi des retours et des prochaines étapes du site. Ce fichier n'est pas publi�
 - Texte très court et pas de galerie : `rotoscopie`.
 - Pas de galerie : `streetFood`. Une seule image : `horsfer`, `instancing3d`.
 - Données dans `site/src/projects.js`.
+- 18/12/2026 : les propositions de contenu trouvées dans tes dossiers ne conviennent
+  pas. Tu fourniras toi-même textes et visuels.
+
+#### [ ] Visuel pour l'aperçu télé de Horsfer Media — **à fournir par toi**
+- Au survol d'une bombe, la télé du décor joue la vidéo du projet. Horsfer n'a que
+  des vidéos YouTube, que la télé ne peut pas lire (elle affiche « PAS D'APERÇU ») :
+  il faut un fichier vidéo (mp4 court, en boucle), déclaré dans le champ `preview`
+  du projet (`site/src/projects.js`).
 
 #### [ ] Ajouter de nouveaux projets
 - Créer le projet dans `site/src/projects.js`, puis le relier à une bombe
@@ -40,11 +49,11 @@ Suivi des retours et des prochaines étapes du site. Ce fichier n'est pas publi�
 
 ### Musique
 
-#### [ ] Lecteur de musique « fun », type lecteur MP3
-- Une interface qui colle à l'esthétique actuelle (VHS, caméra de surveillance,
-  boutique de bombes) : un objet type baladeur MP3 / lecteur rétro.
-- À trancher : objet 3D dans la scène ou interface en surimpression, lecture
-  automatique ou non (les navigateurs bloquent le son sans clic), réglage du volume.
+#### [~] Lecteur de musique « fun »
+- Prototype « CRUNCH·POD » (dans `site-test` seulement, pas en ligne) : bonne base, mais trop
+  copie conforme d'un iPod.
+- [ ] Le repenser moins littéral, pour qu'il soit **plus petit et discret** tout en
+  restant dans l'esthétique (VHS, surveillance, boutique de bombes).
 
 #### [ ] Ajouter des musiques
 - Ajouter des morceaux au lecteur. Héberger les fichiers (voir « médias hors
@@ -62,9 +71,8 @@ Suivi des retours et des prochaines étapes du site. Ce fichier n'est pas publi�
   `tools/replace_decor_texture.py` (textures 3072 px max). Surveiller le poids
   et les appels de dessin.
 
-#### [ ] Refaire la texture mauve / bleu des murs
-- La texture actuelle (ondulations mauve et bleu) ne convainc pas : trouver
-  quelque chose de mieux.
+#### [ ] Refaire la texture mauve / bleu des murs — **tu t'en occupes**
+- Les 6 propositions générées (18/12/2026) ne conviennent pas. Tu la referas toi-même.
 
 ### [ ] Adresse email dédiée
 - Le lien EMAIL ouvre encore le gmail perso. Créer `contact@crunchfolio.com`
@@ -84,3 +92,4 @@ Suivi des retours et des prochaines étapes du site. Ce fichier n'est pas publi�
 - [x] 18/12/2026 — Nouveau site en ligne sur crunchfolio.com (GitHub Pages via Actions).
 - [x] 18/12/2026 — Sécurité (CSP, SRI, debug local uniquement) et performances.
 - [x] 18/12/2026 — Email retiré du HTML, favicon logo ovale.
+- [x] 18/12/2026 — Page dédiée par projet, légende du rayon, nouveau cadrage, crédits musique.
